@@ -192,6 +192,56 @@ This table provides some mapping ideas:
 | `actions.quote_prompt()` | Quote prompt | `foo` → `"foo"` |
 | `actions.quote_prompt({ postfix = ' --iglob ' })` | Quote prompt and add `--iglob` | `foo` → `"foo" --iglob ` |
 | `actions.quote_prompt({ postfix = ' -t' })` | Quote prompt and add `-t` | `foo` → `"foo" -t` |
+| `actions.toggle_help()` | Toggle help window | Shows/hides contextual ripgrep documentation |
+
+### Built-in Help System
+
+Live grep args includes an integrated help system that provides contextual ripgrep documentation without disrupting your search workflow.
+
+**Features:**
+- 📖 Comprehensive ripgrep syntax guide with examples
+- 🎯 Quick reference for common flags and patterns
+- 📁 File filtering documentation with glob patterns
+- ⚡ Telescope-specific shortcuts and auto-quoting behavior
+- 🔄 Non-disruptive - maintains search state when toggled
+
+**Default Usage:**
+Press `?` while in the live grep picker to toggle the help window.
+
+**Configuration:**
+```lua
+telescope.setup {
+  extensions = {
+    live_grep_args = {
+      -- Help system configuration
+      help = {
+        enabled = true,  -- Enable/disable help feature
+        window = {
+          width = 0.8,       -- Window width as percentage of screen
+          height = 0.8,      -- Window height as percentage of screen
+          border = "rounded", -- Border style: "single", "double", "rounded", etc.
+          title = " Ripgrep Help ",
+          title_pos = "center", -- "left", "center", "right"
+        },
+      },
+      mappings = {
+        i = {
+          ["?"] = lga_actions.toggle_help(), -- Custom help mapping
+          -- other mappings...
+        },
+      },
+    }
+  }
+}
+```
+
+The help window includes:
+- **Quick Start** - Basic search patterns and auto-quoting behavior
+- **Common Flags** - Most frequently used ripgrep options (-i, -w, -v, -F, etc.)
+- **File Filtering** - Glob patterns, file types, and ignore rules
+- **Context Options** - Before/after line options (-A, -B, -C)
+- **Advanced Patterns** - Regex syntax and special characters
+- **Practical Examples** - Real-world usage scenarios
 
 
 ### Shortcut functions

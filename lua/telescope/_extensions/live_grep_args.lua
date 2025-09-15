@@ -23,10 +23,26 @@ end
 local setup_opts = {
   auto_quoting = true,
   mappings = {},
+  help = {
+    enabled = true,
+    window = {
+      width = 0.8,
+      height = 0.8,
+      border = "rounded",
+      title = " Ripgrep Help ",
+      title_pos = "center",
+    },
+  },
 }
 
 local live_grep_args = function(opts)
   opts = vim.tbl_extend("force", setup_opts, opts or {})
+
+  -- Set up default help mapping if not overridden
+  if not opts.mappings.i or not opts.mappings.i["?"] then
+    opts.mappings.i = opts.mappings.i or {}
+    opts.mappings.i["?"] = require("telescope-live-grep-args.actions").toggle_help()
+  end
 
   opts.vimgrep_arguments = opts.vimgrep_arguments or conf.vimgrep_arguments
   opts.entry_maker = opts.entry_maker or make_entry.gen_from_vimgrep(opts)
@@ -70,22 +86,25 @@ local live_grep_args = function(opts)
     end
   end
 
-  pickers
-    .new(opts, {
-      prompt_title = "Live Grep (Args)",
-      finder = finders.new_job(cmd_generator, opts.entry_maker, opts.max_results, opts.cwd),
-      previewer = conf.grep_previewer(opts),
-      sorter = sorters.highlighter_only(opts),
-      attach_mappings = function(_, map)
-        for mode, mappings in pairs(opts.mappings) do
-          for key, action in pairs(mappings) do
-            map(mode, key, action)
-          end
+  local picker = pickers.new(opts, {
+    prompt_title = "Live Grep (Args)",
+    finder = finders.new_job(cmd_generator, opts.entry_maker, opts.max_results, opts.cwd),
+    previewer = conf.grep_previewer(opts),
+    sorter = sorters.highlighter_only(opts),
+    attach_mappings = function(_, map)
+      for mode, mappings in pairs(opts.mappings) do
+        for key, action in pairs(mappings) do
+          map(mode, key, action)
         end
-        return true
-      end,
-    })
-    :find()
+      end
+      return true
+    end,
+  })
+
+  -- Pass help configuration to picker for access by actions
+  picker.help = opts.help
+
+  picker:find()
 end
 
 return telescope.register_extension({
