@@ -91,7 +91,17 @@ local live_grep_args = function(opts)
     finder = finders.new_job(cmd_generator, opts.entry_maker, opts.max_results, opts.cwd),
     previewer = conf.grep_previewer(opts),
     sorter = sorters.highlighter_only(opts),
-    attach_mappings = function(_, map)
+    attach_mappings = function(prompt_bufnr, map)
+      local actions = require("telescope.actions")
+      local help = require("telescope-live-grep-args.help")
+
+      -- Enhance close action to cleanup help window
+      actions.close:enhance({
+        pre = function()
+          help.close_help()
+        end,
+      })
+
       for mode, mappings in pairs(opts.mappings) do
         for key, action in pairs(mappings) do
           map(mode, key, action)
